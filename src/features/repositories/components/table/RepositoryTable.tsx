@@ -1,6 +1,5 @@
 import type { GitHubRepository } from '../../model/GitHubRepository'
 import { Link } from 'react-router'
-import FavoriteButton from '../../../favorites/components/FavoriteButton'
 import type { RepositorySort, RepositorySortField } from '../../model/sortRepositories'
 
 type RepositoryTableProps = {
@@ -23,7 +22,7 @@ function getAriaSort(sort: RepositorySort, field: RepositorySortField): 'ascendi
 
 export default function RepositoryTable({ repositories, sort, onSortChange }: RepositoryTableProps) {
   return (
-    <div className="min-w-0 max-w-full overflow-x-auto" tabIndex={0}>
+    <div className="max-w-full overflow-x-auto" tabIndex={0}>
       <table className="min-w-[40rem] w-full border-collapse text-left text-sm">
         <caption className="sr-only">Публічні репозиторії GitHub</caption>
         <thead className="border-b border-slate-200 text-slate-600">
@@ -49,7 +48,6 @@ export default function RepositoryTable({ repositories, sort, onSortChange }: Re
             </th>
             <th scope="col" aria-sort="none" className="px-4 py-3 font-semibold">Форки</th>
             <th scope="col" aria-sort="none" className="px-4 py-3 font-semibold">ID</th>
-            <th scope="col" aria-sort="none" className="px-4 py-3 font-semibold">Обране</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -64,7 +62,6 @@ export default function RepositoryTable({ repositories, sort, onSortChange }: Re
               <td className="px-4 py-3 tabular-nums">{repository.stars}</td>
               <td className="px-4 py-3 tabular-nums">{repository.forks}</td>
               <td className="px-4 py-3 tabular-nums">{repository.id}</td>
-              <td className="px-4 py-3"><FavoriteButton repositoryId={repository.id} /></td>
             </tr>
           ))}
         </tbody>
