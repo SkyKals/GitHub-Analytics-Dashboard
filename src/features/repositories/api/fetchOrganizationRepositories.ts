@@ -65,6 +65,26 @@ function parseRateLimitReset(value: string | null): Date | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date
 }
 
+export async function createGitHubHttpError(response: Response): Promise<GitHubRepositoryError> {
+  const limitedStatus = response.status === 403 || response.status === 429
+  const primaryLimit = limitedStatus && response.headers.get('x-ratelimit-remaining') === '0'
+  let secondaryLimit = false
+  if (limitedStatus && !primaryLimit) {
+    try {
+      const body: unknown = await response.clone().json()
+      secondaryLimit = isRecord(body) && typeof body.message === 'string' && /secondary rate limit/i.test(body.message)
+    } catch { /* An HTTP error body may be empty or malformed. */ }
+  }
+  const rateLimitKind = primaryLimit ? 'primary' : secondaryLimit ? 'secondary' : undefined
+  return new GitHubRepositoryError('http', `GitHub returned HTTP ${response.status}.`, {
+    status: response.status,
+    rateLimitKind,
+    retryAfterSeconds: rateLimitKind ? parseRetryAfter(response.headers.get('retry-after')) : undefined,
+    rateLimitResetAt: rateLimitKind && response.headers.get('x-ratelimit-remaining') === '0'
+      ? parseRateLimitReset(response.headers.get('x-ratelimit-reset')) : undefined,
+  })
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -102,7 +122,7 @@ function normalizeRepository(value: unknown): GitHubRepository {
   }
 }
 
-function normalizeResponse(value: unknown): GitHubRepository[] {
+export function normalizeGitHubRepositoryCollection(value: unknown): GitHubRepository[] {
   if (!Array.isArray(value)) {
     throw new GitHubRepositoryError('invalid-response', 'GitHub returned an invalid repository collection.')
   }
@@ -122,26 +142,7 @@ export async function fetchOrganizationRepositories(signal: AbortSignal): Promis
     throw new GitHubRepositoryError('network', 'The GitHub repository request failed.', { })
   }
 
-  if (!response.ok) {
-    const limitedStatus = response.status === 403 || response.status === 429
-    const primaryLimit = limitedStatus && response.headers.get('x-ratelimit-remaining') === '0'
-    let secondaryLimit = false
-    if (limitedStatus && !primaryLimit) {
-      try {
-        const body: unknown = await response.clone().json()
-        secondaryLimit = isRecord(body) && typeof body.message === 'string' &&
-          /secondary rate limit/i.test(body.message)
-      } catch { /* HTTP error body may be empty or malformed. */ }
-    }
-    const rateLimitKind = primaryLimit ? 'primary' : secondaryLimit ? 'secondary' : undefined
-    throw new GitHubRepositoryError('http', `GitHub returned HTTP ${response.status}.`, {
-      status: response.status,
-      rateLimitKind,
-      retryAfterSeconds: rateLimitKind ? parseRetryAfter(response.headers.get('retry-after')) : undefined,
-      rateLimitResetAt: rateLimitKind && response.headers.get('x-ratelimit-remaining') === '0'
-        ? parseRateLimitReset(response.headers.get('x-ratelimit-reset')) : undefined,
-    })
-  }
+  if (!response.ok) throw await createGitHubHttpError(response)
 
   let payload: unknown
   try {
@@ -150,5 +151,5 @@ export async function fetchOrganizationRepositories(signal: AbortSignal): Promis
     throw new GitHubRepositoryError('invalid-response', 'GitHub returned malformed JSON.')
   }
 
-  return normalizeResponse(payload)
+  return normalizeGitHubRepositoryCollection(payload)
 }
