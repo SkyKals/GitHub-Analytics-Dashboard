@@ -1,11 +1,5 @@
-type EmptyStateProps = {
-  message?: string
-}
+import Card from '../molecules/Card/Card'
 
-export default function EmptyState({ message = 'Публічних репозиторіїв немає' }: EmptyStateProps) {
-  return (
-    <section role="status" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <p className="font-medium text-slate-700">{message}</p>
-    </section>
-  )
+export default function EmptyState({ message }: { message: string }) {
+  return <Card role="status" variant="flat">{message}</Card>
 }

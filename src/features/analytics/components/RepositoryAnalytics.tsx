@@ -1,3 +1,4 @@
+import Card from '../../../components/molecules/Card/Card'
 import type { ReactElement } from 'react'
 import type { GitHubRepository } from '../../repositories/model/GitHubRepository'
 import { useDashboardStore } from '../../../store/useDashboardStore'
@@ -15,11 +16,12 @@ export default function RepositoryAnalytics({ repositories }: RepositoryAnalytic
   const data = groupRepositoriesByLanguage(repositories)
 
   return (
-    <section aria-label="Аналітика мов" className="min-w-0 max-w-full overflow-hidden">
-      <ChartTypeToggle value={chartType} onChange={setChartType} />
-      <div className="mt-4 min-w-0 max-w-full">
-        <LanguageChart data={data} type={chartType} />
+    <Card role="region" aria-label="Аналітика мов" className="ui-stack">
+      <div className="ui-row">
+        <h2 className="ui-heading">Мови репозиторіїв</h2>
+        <ChartTypeToggle value={chartType} onChange={setChartType} />
       </div>
-    </section>
+      <LanguageChart data={data} type={chartType} />
+    </Card>
   )
 }

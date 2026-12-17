@@ -1,3 +1,5 @@
+import Card from '../../components/molecules/Card/Card'
+import Badge from '../../components/atoms/Badge/Badge'
 import { useState } from 'react'
 import EmptyState from '../../components/feedback/EmptyState'
 import ErrorState from '../../components/feedback/ErrorState'
@@ -49,25 +51,22 @@ export default function DashboardPage() {
   return (
     <>
       <DashboardHeader />
-      <p className="text-sm text-slate-600">Організація github · до 100 публічних репозиторіїв · KPI за поточною вибіркою пошуку</p>
       <RepositoryFilters />
 
       {(requestState === 'debouncing' || requestState === 'loading') && <LoadingState />}
       {requestState === 'error' && error && <ErrorState message={getErrorMessage(error)} retryAt={getRetryAt(error)} onRetry={retry} />}
       {(requestState === 'empty' || requestState === 'success') && <RepositoryKpis totalStars={totalStars} totalForks={totalForks} repositoryCount={repositoryCount} />}
-      {requestState === 'success' && incompleteResults && <p role="status" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">GitHub повернув неповну вибірку; показники й графік обчислено за отриманими даними.</p>}
+      {requestState === 'success' && incompleteResults && <div role="status"><Badge variant="warning">GitHub повернув неповну вибірку; показники й графік обчислено за отриманими даними.</Badge></div>}
       {(requestState === 'empty' || requestState === 'success') && <RepositoryAnalytics repositories={data} />}
       {requestState === 'empty' && <EmptyState message="За заданими фільтрами репозиторіїв не знайдено." />}
       {requestState === 'success' && (
-        <section aria-label="Таблиця репозиторіїв" className="min-w-0 max-w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <Card className="ui-stack">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Публічні репозиторії</h2>
-            <p className="mt-1 text-sm text-slate-600">Сортування не змінює параметри пошуку або показники.</p>
+            <h2 className="ui-heading">Публічні репозиторії</h2>
+            <p className="ui-description">Сортування не змінює параметри пошуку або показники.</p>
           </div>
-          <div className="mt-6 min-w-0 max-w-full">
-            <RepositoryTable repositories={visibleRepositories} sort={sort} onSortChange={setSort} />
-          </div>
-        </section>
+          <RepositoryTable repositories={visibleRepositories} sort={sort} onSortChange={setSort} />
+        </Card>
       )}
 
       <Counter initialValue={0} />

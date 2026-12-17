@@ -1,18 +1,24 @@
-# Лабораторна робота №5 — GitHub Analytics Dashboard
+# Лабораторна робота №6 — GitHub Analytics Dashboard
 
-Дашборд публічних репозиторіїв організації `github` на React і TypeScript. ЛР5 переносить спільний стан у Zustand, додає обране та графік кількості репозиторіїв за основною мовою.
+Дашборд показує публічні репозиторії організації `github`. Головна сторінка й деталі репозиторію використовують спільну бібліотеку компонентів React і TypeScript.
 
-## Виконання завдань ЛР5
+## Виконання завдань ЛР6
 
-1. **Підключення менеджера стану.** Додано Zustand store із селекторами. У ньому зберігаються активні фільтри й пошук, ID обраних репозиторіїв, тема та вибраний тип графіка. Дані GitHub завантажуються наявними API-хуками; окремий глобальний кеш не потрібен. Код: [store і дії](src/store/dashboardStore.ts), [React-селектор](src/store/useDashboardStore.ts), [тести контракту](tests/dashboardStore.test.ts).
-2. **Рефакторинг стану.** Старі Context для теми й фільтрів прибрано. Компоненти читають потрібні значення через селектори та змінюють їх діями store без прямої мутації. Стан запиту, помилки й локальне сортування залишаються біля компонентів, які ними керують. Код: [синхронізація теми в App](src/app/App.tsx), [перемикач теми](src/features/theme/components/ThemeToggle.tsx), [адаптер фільтрів](src/features/repositories/hooks/useRepositoryFilters.ts), [сторінка дашборду](src/pages/dashboard/DashboardPage.tsx).
-3. **Обране (Favorites).** Кнопка додає або вилучає репозиторій з обраного за його числовим GitHub ID. Стан одразу видно в таблиці на головній сторінці та на сторінці деталей; натискання не надсилає запит до GitHub. Код: [FavoriteButton](src/features/favorites/components/FavoriteButton.tsx), [колонка таблиці](src/features/repositories/components/table/RepositoryTable.tsx), [кнопка в деталях](src/pages/repository-details/RepositoryDetailsPage.tsx), [тести дії store](tests/dashboardStore.test.ts).
-4. **Графічний віджет.** Recharts показує кількість репозиторіїв за їхньою основною мовою в поточній відповіді пошуку. Точні значення дублюються текстовим переліком. Порожня вибірка має окреме повідомлення замість порожньої кругової діаграми. Код: [групування мов](src/features/analytics/model/groupRepositoriesByLanguage.ts), [LanguageChart](src/features/analytics/components/LanguageChart.tsx), [підключення до вибірки](src/features/analytics/components/RepositoryAnalytics.tsx), [тести групування](tests/languageAnalytics.test.ts).
-5. **Перемикання типів графіка.** Кнопки «Стовпчики» й «Кругова» перемикають два види тих самих даних. Тип зберігається у Zustand store протягом поточного запуску. Зміна фільтрів оновлює дані графіка після нового запиту; сортування таблиці їх не змінює. Код: [ChartTypeToggle](src/features/analytics/components/ChartTypeToggle.tsx), [bar/pie у LanguageChart](src/features/analytics/components/LanguageChart.tsx), [зв’язок зі store](src/features/analytics/components/RepositoryAnalytics.tsx), [передавання поточної вибірки](src/pages/dashboard/DashboardPage.tsx).
+1. **Дизайн-токени.** Кольори, типографіку, відступи, радіуси й тіні зібрано в [tokens.css](src/app/tokens.css). Коли змінюється тема, картки отримують новий колір фону через `--surface`, а підписи — через `--text-muted`.
+2. **Бібліотека компонентів.** Вигляд і стан елемента задають через props. Наприклад, [Button](src/components/atoms/Button/Button.tsx) показує активний тип графіка та дає змогу скинути фільтри.
+3. **Атомарна структура.** [Атоми](src/components/atoms) — окремі елементи, наприклад кнопка або поле введення. [Молекули](src/components/molecules) поєднують кілька елементів. Так FormField додає до поля підпис і текст помилки. [Організми](src/components/organisms) формують цілі блоки сторінки, зокрема панель фільтрів і таблицю.
+4. **Storybook.** У [прикладах](src/components/organisms/FilterPanel/FilterPanel.stories.tsx) можна змінювати props і тему без запитів до GitHub.
+5. **Рефакторинг дашборду.** На [головній](src/pages/dashboard/DashboardPage.tsx) вибірка репозиторіїв визначає показники, графік і вміст таблиці. [RepositoryTable](src/features/repositories/components/table/RepositoryTable.tsx) задає колонки для DataTable. На [сторінці деталей](src/pages/repository-details/RepositoryDetailsPage.tsx) картки показують опис, issues і контриб’юторів. Кнопка обраного на обох сторінках працює з одним записом у Zustand.
 
-Збережено можливості попередніх лабораторних: на `/` доступні пошук за назвою, фільтри мови й мінімальних зірок, KPI та сортування. Запит після зміни фільтрів має затримку 400 мс; невалідні значення показують помилку без нового запиту. Назва репозиторію веде на `/repository/:owner/:repo` з деталями, issues і контриб’юторами. Невідомий маршрут показує сторінку 404; для мережевих помилок є повторна спроба. Тема діє на всіх маршрутах.
+## Бібліотека компонентів
 
-Стан store існує **лише в пам’яті**: localStorage, sessionStorage і persistence не використовуються. Перехід між маршрутами зберігає стан поточного запуску. Повне перезавантаження повертає порожні фільтри й обране, світлу тему та стовпчиковий графік.
+| Компоненти | Як використовувати |
+| --- | --- |
+| [Button](src/components/atoms/Button/Button.tsx), [Badge](src/components/atoms/Badge/Badge.tsx), [Spinner](src/components/atoms/Spinner/Spinner.tsx) | Для кнопки й позначки виберіть `variant`. Розмір кнопки та індикатора задає `size`. |
+| [Input](src/components/atoms/Input/Input.tsx), [Select](src/components/atoms/Select/Select.tsx), [FormField](src/components/molecules/FormField/FormField.tsx) | Передайте однакове значення в `htmlFor` підпису й `id` поля. Для помилки задайте `invalid` та зв’яжіть поле з повідомленням через `aria-describedby` зі значенням `<id>-error`. |
+| [Card](src/components/molecules/Card/Card.tsx), [KpiCard](src/components/molecules/KpiCard/KpiCard.tsx) | Картка приймає довільний вміст. Для показника передайте назву, значення й за потреби іконку. [Приклад на головній](src/pages/dashboard/components/RepositoryKpis.tsx). |
+| [FilterPanel](src/components/organisms/FilterPanel/FilterPanel.tsx) | Передайте поля як дочірні елементи, кнопки в `actions`. Для вертикального розташування задайте `layout="stack"`. |
+| [DataTable](src/components/organisms/DataTable/DataTable.tsx) | Передайте рядки, опис колонок і функцію `getRowKey`. Натискання на заголовок викликає `onSortChange`, а порядок рядків визначає батьківський компонент. |
 
 ## Межі даних
 
@@ -31,6 +37,20 @@ npm run dev
 
 Відкрийте адресу, яку виведе Vite (зазвичай `http://localhost:5173`). Запити до публічного GitHub API залежать від мережі та його лімітів.
 
+## Storybook
+
+```sh
+npm run storybook
+```
+
+Відкрийте `http://localhost:6006`. У розділі Foundations можна порівняти кольори, типографіку й відступи. У розділах Atoms, Molecules та Organisms кожен компонент має сторінку Docs з описом props і прикладами. У вкладці Controls можна змінювати значення props, а на панелі інструментів — перемикати світлу й темну теми.
+
+Щоб перевірити взаємодію компонентів, відкрийте FilterPanel, заповніть поля й натисніть «Скинути». У DataTable натисніть «Кількість» двічі, щоб побачити обидва напрямки сортування. Приклади працюють на локальних даних.
+
+[Конфігурація](.storybook/main.ts) · [Теми](.storybook/preview.tsx) · [Токени](src/components/Tokens.stories.tsx) · [Приклади таблиці](src/components/organisms/DataTable/DataTable.stories.tsx)
+
+Команда `npm run build-storybook` збирає статичну версію в `storybook-static/`.
+
 ## Перевірка
 
 ```sh
@@ -40,13 +60,3 @@ npm run typecheck
 npm run build
 git diff --check
 ```
-
-Ці команди перевіряють наявні автоматичні тести, ESLint, типи, production build і пробіли в diff. Фактичні результати поточної лабораторної та неперевірені сценарії записуються окремо в локальному звіті задачі; сам README не є висновком review.
-
-Для ручної перевірки відкрийте головну й деталі, змініть усі три фільтри, перевірте помилки валідації та скидання; додайте й приберіть обране в таблиці та деталях; перемкніть bar/pie і тему, перейдіть між маршрутами та перезавантажте сторінку. Перевірте loading, empty, error/retry, клавіатуру й фокус, читабельність у світлій і темній темах та нові компоненти при ширині 1280 і 375 px.
-
-## Відомі обмеження
-
-Ручні браузерні сценарії потребують окремої фактичної перевірки перед фінальним висновком. Успадкована від ЛР4 таблиця може мати горизонтальне переповнення на вузькому екрані; ця робота його не змінює. Кеш, авторизація, сторінка обраного й пагінація не реалізовані.
-
-Коротко про виправлення: виправлено валідацію фільтрів, адаптивність таблиці й графіків та перемикач теми.

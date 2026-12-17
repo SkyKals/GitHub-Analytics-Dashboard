@@ -1,7 +1,11 @@
+import Card from '../molecules/Card/Card'
+import Spinner from '../atoms/Spinner/Spinner'
+
 export default function LoadingState() {
   return (
-    <section role="status" aria-live="polite" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <p className="font-medium text-slate-700">Завантажуємо репозиторії…</p>
-    </section>
+    <Card className="ui-actions" variant="flat">
+      <Spinner />
+      <span aria-hidden="true">Завантаження…</span>
+    </Card>
   )
 }

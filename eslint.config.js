@@ -6,7 +6,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist', '.obsidian']),
+  globalIgnores(['dist', 'storybook-static', '.obsidian']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

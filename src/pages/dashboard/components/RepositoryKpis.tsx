@@ -1,4 +1,5 @@
-import KpiCard from '../../../components/widgets/KpiCard'
+import { BookOpen, GitFork, Star } from 'lucide-react'
+import KpiCard from '../../../components/molecules/KpiCard/KpiCard'
 
 type RepositoryKpisProps = {
   totalStars: number
@@ -8,10 +9,10 @@ type RepositoryKpisProps = {
 
 export default function RepositoryKpis({ totalStars, totalForks, repositoryCount }: RepositoryKpisProps) {
   return (
-    <section aria-label="Показники репозиторіїв" className="grid gap-6 sm:grid-cols-3">
-      <KpiCard title="Усього зірок" value={totalStars} />
-      <KpiCard title="Усього форків" value={totalForks} />
-      <KpiCard title="Репозиторіїв" value={repositoryCount} />
+    <section aria-label="Показники репозиторіїв" className="ui-grid">
+      <KpiCard title="Усього зірок" value={totalStars} icon={<Star />} />
+      <KpiCard title="Усього форків" value={totalForks} icon={<GitFork />} />
+      <KpiCard title="Репозиторіїв" value={repositoryCount} icon={<BookOpen />} />
     </section>
   )
 }

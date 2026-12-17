@@ -33,7 +33,7 @@ async function requestJson(url: string, signal: AbortSignal): Promise<unknown> {
     throw new GitHubRepositoryError('network', 'The GitHub repository request failed.')
   }
 
-  if (!response.ok) throw createGitHubHttpError(response)
+  if (!response.ok) throw await createGitHubHttpError(response)
 
   try {
     return await response.json()

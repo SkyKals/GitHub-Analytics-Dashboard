@@ -1,0 +1,194 @@
+@layer components {
+  .ui-button, .ui-control, .ui-card {
+    color: var(--text);
+    background: var(--surface);
+    border: var(--stroke) solid var(--control-border);
+    border-radius: var(--radius-control);
+    min-width: 0;
+  }
+
+  .ui-button, .ui-spinner, .ui-kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .ui-button, .ui-control {
+    min-height: var(--control-height);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .ui-button {
+    font-weight: var(--weight-heading);
+    cursor: pointer;
+  }
+
+  .ui-button[data-size="sm"] {
+    font-size: var(--font-small);
+    min-height: var(--space-8);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .ui-button[data-variant="ghost"] {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .ui-button:enabled:hover, .ui-badge, .ui-kpi-icon {
+    background: var(--surface-muted);
+  }
+
+  .ui-button[data-variant="primary"] {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: transparent;
+  }
+
+  .ui-button[data-variant="primary"]:enabled:hover {
+    background: var(--primary-hover);
+  }
+
+  .ui-button[data-variant="danger"], .ui-badge[data-variant="danger"] {
+    background: var(--danger-surface);
+    color: var(--danger);
+  }
+
+  .ui-button[data-variant="danger"]:enabled:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .ui-button:disabled, .ui-control:disabled {
+    cursor: not-allowed;
+    opacity: var(--disabled-opacity);
+  }
+
+  .ui-control { width: 100%; }
+  .ui-control[aria-invalid="true"] { border-color: var(--danger); }
+  .ui-field [role="alert"] { color: var(--danger); }
+
+  .ui-badge {
+    display: inline-block;
+    font-size: var(--font-small);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
+  }
+
+  .ui-badge[data-variant="primary"], .ui-spinner { color: var(--primary); }
+  .ui-badge[data-variant="warning"] {
+    background: var(--warning-surface);
+    color: var(--warning);
+  }
+
+  .ui-spinner svg { width: var(--space-6); height: var(--space-6); }
+  .ui-spinner[data-size="sm"] svg { width: var(--space-4); height: var(--space-4); }
+
+  .ui-card {
+    border-color: var(--border);
+    border-radius: var(--radius-card);
+    overflow-wrap: anywhere;
+  }
+
+  .ui-card[data-variant="raised"] { box-shadow: var(--elevation-card); }
+  .ui-card[data-padding="sm"] { padding: var(--space-3); }
+  .ui-card[data-padding="md"] { padding: var(--space-6); }
+
+  .ui-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .ui-heading { font-size: var(--font-heading); font-weight: var(--weight-heading); }
+  .ui-description, .ui-field p { font-size: var(--font-small); color: var(--text-muted); }
+  .ui-description { margin-top: var(--space-1); }
+  .ui-kpi-title { color: var(--text-muted); }
+  .ui-kpi-icon { padding: var(--space-2); border-radius: var(--radius-control); }
+  .ui-kpi-value { margin-top: var(--space-3); }
+  .ui-kpi-value, .ui-metric {
+    font-size: var(--font-metric);
+    font-weight: var(--weight-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-fields, .ui-field { display: grid; min-width: 0; }
+  .ui-fields { margin-top: var(--space-6); gap: var(--space-4); align-items: start; }
+  .ui-fields[data-layout="grid"] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--field-width)), 1fr));
+  }
+  .ui-field { gap: var(--space-2); font-size: var(--font-small); }
+  .ui-field .ui-control { font-size: var(--font-normal-size); }
+
+  .ui-scroll { max-width: 100%; overflow-x: auto; }
+  .ui-table {
+    min-width: var(--table-width);
+    width: 100%;
+    text-align: left;
+    font-size: var(--font-small);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: normal;
+  }
+  .ui-table :is(th, td) { padding: var(--space-3) var(--space-4); }
+  .ui-table th { font-weight: var(--weight-heading); }
+  .ui-table thead { color: var(--text-muted); }
+  .ui-table tbody tr { border-top: var(--stroke) solid var(--border); }
+  .ui-table[data-density="compact"] :is(th, td) { padding: var(--space-2); }
+}
+
+@layer components {
+  .ui-page, .ui-stack, .ui-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .ui-page {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-4);
+    gap: var(--space-6);
+    overflow-wrap: anywhere;
+  }
+
+  .ui-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--field-width)), 1fr));
+  }
+
+  .ui-toolbar, .ui-actions {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .ui-toolbar { justify-content: flex-end; }
+  .ui-title { font-size: var(--font-title); font-weight: var(--weight-heading); }
+  .ui-link { color: var(--primary); text-decoration: underline; width: fit-content; overflow-wrap: anywhere; }
+  .ui-link:hover { color: var(--primary-hover); }
+  .ui-error { background: var(--danger-surface); color: var(--danger); border-color: var(--danger); }
+  .ui-button svg { width: var(--icon-size); height: var(--icon-size); flex-shrink: 0; }
+  .ui-chart { height: var(--chart-height); min-width: 0; font-size: var(--font-small); }
+  .ui-table .ui-button { white-space: nowrap; }
+  .ui-table [scope="row"] { min-width: var(--field-width); }
+}
+
+@layer components {
+  .ui-legend li::before {
+    content: "";
+    display: inline-block;
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-control);
+    background: var(--chart-1);
+    margin-inline-end: var(--space-1);
+  }
+  .ui-legend[data-chart="pie"] li:nth-child(6n + 2)::before { background: var(--chart-2); }
+  .ui-legend[data-chart="pie"] li:nth-child(6n + 3)::before { background: var(--chart-3); }
+  .ui-legend[data-chart="pie"] li:nth-child(6n + 4)::before { background: var(--chart-4); }
+  .ui-legend[data-chart="pie"] li:nth-child(6n + 5)::before { background: var(--chart-5); }
+  .ui-legend[data-chart="pie"] li:nth-child(6n + 6)::before { background: var(--chart-6); }
+}
